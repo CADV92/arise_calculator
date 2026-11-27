@@ -5,12 +5,13 @@ const TRANSLATIONS = {
         title_tower: "Calculadora de Ascensión",
         sub_tower: "Calculadora Héroe Mítico",
         title_maps: "Calculadora de Mapas",
-        sub_maps: "Calculadora de Héroes",
+        sub_maps: "Elige un monstruo y calcula su vida y daño",
         title_custom: "Calculadora Personalizada",
         
         btn_mode_tower: "Torre",
         btn_mode_maps: "Mapas",
-        btn_mode_custom: "Custom",
+        btn_mode_legacy: "Mapas anteriores",
+        btn_mode_custom: "Manual",
         
         lbl_select_map: "Selecciona el Mapa",
         lbl_boss: "Monstruo / Jefe",
@@ -23,21 +24,25 @@ const TRANSLATIONS = {
         btn_ref_show: "▼ Mostrar Referencia (Tablas)",
         btn_ref_hide: "▲ Ocultar Referencia",
         
-        lbl_dmg: "Tu Daño Estimado",
-        lbl_time: "Tiempo por Ronda (s)",
-        lbl_target: "Objetivo de Cálculo",
+        lbl_dmg: "Daño por ronda",
+        lbl_time: "Segundos por ronda",
+        lbl_target: "¿Qué quieres calcular?",
         
-        btn_target_1: "1% (Recompensa)",
-        btn_target_100: "100% (Matar)",
+        btn_target_1: "1% de vida",
+        btn_target_100: "100% de vida",
         btn_calc: "CALCULAR",
         
         res_goal: "Daño Objetivo:",
         res_rounds: "Rondas necesarias:",
         res_time: "Tiempo estimado:",
+        res_required: "Daño por ronda para cumplir {minutes} min:",
+        lbl_limit: "Límite de tiempo para farmear (minutos)",
+        status_within: "✓ Dentro del límite", status_over: "✗ Supera el límite",
+        res_viability: "Evaluación del límite:",
         btn_timer_link: "⏱ Usar en Alarma",
         
-        btn_toggle_table: "Ver Tabla Detallada",
-        btn_summary: "Ver Matriz (Resumen)",
+        btn_toggle_table: "Comparar grados",
+        btn_summary: "Comparar todos",
         
         modalTitleDetails: "Detalles del Nivel",
         matrix_title_hp: "Matriz: Vida Total (HP)",
@@ -76,14 +81,14 @@ const TRANSLATIONS = {
         sub_maps: "Hero Calculator",
         title_custom: "Custom Calculator",
         
-        btn_mode_tower: "Tower", btn_mode_maps: "Maps", btn_mode_custom: "Custom",
+        btn_mode_tower: "Tower", btn_mode_maps: "Complete Maps", btn_mode_legacy: "Old Maps", btn_mode_custom: "Manual",
         lbl_select_map: "Select Map", lbl_boss: "Monster / Boss", lbl_hp: "Health (HP)",
         lbl_hp_ref: "Health (Reference)", lbl_custom_hp: "Enter Target HP (Manual)",
         lbl_ref_source: "Reference Source:", lbl_ref_tower: "Tower ASC", lbl_ref_maps: "Map Bosses",
         btn_ref_show: "▼ Show Reference (Tables)", btn_ref_hide: "▲ Hide Reference",
         lbl_dmg: "Estimated Damage", lbl_time: "Time per Round (s)", lbl_target: "Target Calculation",
         btn_target_1: "1% (Reward)", btn_target_100: "100% (Kill)", btn_calc: "CALCULAR",
-        res_goal: "Target Dmg:", res_rounds: "Rounds needed:", res_time: "Est. Time:", btn_timer_link: "⏱ Use in Alarm",
+        res_goal: "Target Dmg:", res_rounds: "Rounds needed:", res_time: "Est. Time:", res_required: "Damage/round for {minutes} min:", res_viability: "Time-limit check:", lbl_limit: "Farming time limit (minutes)", status_within: "✓ Within limit", status_over: "✗ Over limit", btn_timer_link: "⏱ Use in Alarm",
         btn_toggle_table: "View Detailed Table", btn_summary: "View Matrix (Summary)",
         modalTitleDetails: "Level Details", matrix_title_hp: "Matrix: Total HP", matrix_title_reward: "Matrix: 1% Reward",
         btn_switch_to_reward: "Switch to 1%", btn_switch_to_hp: "Show Total HP",
@@ -100,14 +105,14 @@ const TRANSLATIONS = {
         sub_maps: "Calcolatrice Eroe",
         title_custom: "Calcolatrice Personalizzata",
         
-        btn_mode_tower: "Torre", btn_mode_maps: "Mappe", btn_mode_custom: "Personalizzato",
+        btn_mode_tower: "Torre", btn_mode_maps: "Mappe complete", btn_mode_legacy: "Mappe precedenti", btn_mode_custom: "Personalizzato",
         lbl_select_map: "Seleziona Mappa", lbl_boss: "Mostro / Boss", lbl_hp: "Vita (HP)",
         lbl_hp_ref: "Vita (Riferimento)", lbl_custom_hp: "Inserisci Vita Obiettivo (Manuale)",
         lbl_ref_source: "Fonte di Riferimento:", lbl_ref_tower: "Torre", lbl_ref_maps: "Boss Mappe",
         btn_ref_show: "▼ Vedi Riferimento (Tabelle)", btn_ref_hide: "▲ Nascondi Riferimento",
         lbl_dmg: "Danno Stimato", lbl_time: "Tempo per Round (s)", lbl_target: "Obiettivo",
         btn_target_1: "1% (Ricompensa)", btn_target_100: "100% (Uccidere)", btn_calc: "CALCOLA",
-        res_goal: "Danno Obiettivo:", res_rounds: "Round necessari:", res_time: "Tempo stimato:", btn_timer_link: "⏱ Usa in Allarme",
+        res_goal: "Danno Obiettivo:", res_rounds: "Round necessari:", res_time: "Tempo stimato:", res_required: "Danno per round per {minutes} min:", res_viability: "Verifica limite di tempo:", lbl_limit: "Limite tempo farming (minuti)", status_within: "✓ Entro il limite", status_over: "✗ Oltre il limite", btn_timer_link: "⏱ Usa in Allarme",
         btn_toggle_table: "Vedi Tabella Dettagliata", btn_summary: "Vedi Matrice (Riepilogo)",
         modalTitleDetails: "Dettagli Livello", matrix_title_hp: "Matrice: Vita Totale", matrix_title_reward: "Matrice: 1% Ricompensa",
         btn_switch_to_reward: "Cambia a 1%", btn_switch_to_hp: "Vedi Vita Totale",
@@ -126,7 +131,13 @@ let referenceMode = 'maps';
 let isCalculated = false;
 let calculatedSeconds = 0; 
 
-const TIME_LIMIT_SECONDS = 14 * 60; 
+const TIME_LIMIT_SECONDS = 14 * 60; // valor predeterminado
+function getTimeLimitSeconds() {
+    const input = document.getElementById('timeLimit');
+    if (!input) return TIME_LIMIT_SECONDS;
+    const minutes = Number(input.value);
+    return Number.isFinite(minutes) && minutes > 0 ? minutes * 60 : NaN;
+} 
 
 const RANKS = ["E", "D", "C", "B", "A", "S", "SS", "G", "N", "M+"];
 const RANK_NAMES = ["M+", "GM", "MM", "M++", "XM", "GOD", "ULT", "OMG", "ARC"];
@@ -207,8 +218,8 @@ function changeLanguage(lang) {
     const t = TRANSLATIONS[lang];
 
     const ids = [
-        'btn_mode_tower', 'btn_mode_maps', 'btn_mode_custom',
-        'lbl_select_map', 'lbl_boss', 'lbl_hp', 'lbl_dmg', 'lbl_time', 'lbl_target',
+        'btn_mode_tower', 'btn_mode_maps', 'btn_mode_legacy', 'btn_mode_custom',
+        'lbl_select_map', 'lbl_boss', 'lbl_hp', 'lbl_dmg', 'lbl_time', 'lbl_limit', 'lbl_target',
         'lbl_custom_hp', 'lbl_ref_source', 'lbl_ref_tower', 'lbl_ref_maps',
         'btn_target_1', 'btn_target_100', 'btn_calc', 
         'res_lbl_goal', 'res_lbl_rounds', 'res_lbl_time',
@@ -219,6 +230,8 @@ function changeLanguage(lang) {
     document.getElementById('res_lbl_goal').innerText = t.res_goal;
     document.getElementById('res_lbl_rounds').innerText = t.res_rounds;
     document.getElementById('res_lbl_time').innerText = t.res_time;
+    document.getElementById('res_lbl_required').innerText = (t.res_required || 'Damage/round for {minutes} min:').replace('{minutes}',document.getElementById('timeLimit').value || '14');
+    document.getElementById('res_lbl_viability').innerText = t.res_viability || 'Time-limit check:';
     
     const timerBtn = document.querySelector('.btn-timer-link');
     if(timerBtn) timerBtn.innerText = t.btn_timer_link;
@@ -247,8 +260,10 @@ function changeLanguage(lang) {
     document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
     document.getElementById(`btn-${lang}`).classList.add('active');
     
+    if (typeof translateCatalogUI === 'function') translateCatalogUI();
     if(document.getElementById('summaryModal').style.display === "flex") {
-        renderMatrixTable();
+        if (currentMode === 'maps' && typeof renderCatalogMatrix === 'function') renderCatalogMatrix();
+        else renderMatrixTable();
     }
 }
 
@@ -260,7 +275,7 @@ function updateTitles() {
     if (currentMode === 'tower') {
         lblTitle.innerText = t.title_tower;
         lblSubtitle.innerText = t.sub_tower;
-    } else if (currentMode === 'maps') {
+    } else if (currentMode === 'maps' || currentMode === 'legacy') {
         lblTitle.innerText = t.title_maps;
         lblSubtitle.innerText = t.sub_maps;
     } else {
@@ -307,6 +322,9 @@ function setMode(mode, btnElement) {
     updateTitles();
 
     const databaseSection = document.getElementById('databaseSection');
+    const catalogSection = document.getElementById('catalogSection');
+    catalogSection.style.display = mode === 'maps' ? 'block' : 'none';
+    document.querySelector('.card').classList.toggle('catalog-mode', mode === 'maps');
     const customSection = document.getElementById('customSection');
     const groupMapSelect = document.getElementById('groupMapSelect');
     const groupBossHP = document.getElementById('groupBossHP');
@@ -326,6 +344,12 @@ function setMode(mode, btnElement) {
         document.getElementById('lbl_hp').innerText = t.lbl_hp;
     
     } else if (mode === 'maps') {
+        databaseSection.style.display = 'none';
+        groupBossHP.style.display = 'none';
+        if (typeof updateCatalogView === 'function') updateCatalogView();
+        document.getElementById('lbl_hp').innerText = t.lbl_hp;
+
+    } else if (mode === 'legacy') {
         databaseSection.style.display = 'block';
         groupMapSelect.style.display = 'block';
         groupBossHP.style.display = 'block'; 
@@ -347,7 +371,7 @@ function setMode(mode, btnElement) {
     }
     
     updateTableHeaders();
-    updateUI();
+    if (mode !== 'maps') updateUI();
 }
 
 function toggleReference() {
@@ -405,12 +429,18 @@ function setTarget(pct, btnElement) {
     targetPercentage = pct;
     document.querySelectorAll('.target-btn').forEach(b => b.classList.remove('active'));
     if (btnElement) btnElement.classList.add('active');
+    if (currentMode==='maps' && typeof updateCatalogView==='function') updateCatalogView(true);
     if(isCalculated) calculate();
 }
 
 // --- 3. MODALES Y MATRIZ ---
 
 function openDetails() {
+    if (currentMode === 'maps') {
+        if (typeof renderCatalogDetails === 'function') renderCatalogDetails();
+        document.getElementById('detailsModal').style.display = 'flex';
+        return;
+    }
     renderTableRows(selectMonster.value, parseInt(slider.value)); 
     document.getElementById('detailsModal').style.display = "flex";
 }
@@ -423,7 +453,8 @@ let showRewardMode = false;
 
 function openSummary() {
     showRewardMode = false; 
-    renderMatrixTable();
+    if (currentMode === 'maps' && typeof renderCatalogMatrix === 'function') renderCatalogMatrix();
+    else renderMatrixTable();
     document.getElementById('summaryModal').style.display = "flex";
 }
 
@@ -433,7 +464,8 @@ function closeSummary() {
 
 function toggleMatrixMode() {
     showRewardMode = !showRewardMode;
-    renderMatrixTable();
+    if (currentMode === 'maps' && typeof renderCatalogMatrix === 'function') renderCatalogMatrix();
+    else renderMatrixTable();
 }
 
 function renderMatrixTable() {
@@ -488,7 +520,7 @@ function renderMatrixTable() {
                 if (isPositiveFinite(userDmg) && isPositiveFinite(targetHpForCalc)) {
                     let rounds = Math.ceil(targetHpForCalc / userDmg);
                     let seconds = rounds * timeRound;
-                    if (seconds <= TIME_LIMIT_SECONDS) {
+                    if (seconds <= getTimeLimitSeconds()) {
                         cellClass = "possible-cell";
                     } else {
                         cellClass = "impossible-cell";
@@ -512,15 +544,10 @@ function init() {
         CURRENT_MONSTER_LIST = FULL_DB.tower;
         populateMonsterSelect();
 
-        const userLang = navigator.language || navigator.userLanguage; 
-        const langCode = userLang.split('-')[0]; 
-
-        if (TRANSLATIONS[langCode]) {
-            changeLanguage(langCode);
-        } else {
-            changeLanguage('en'); 
-        }
+        // Abrir en español para mantener la experiencia simple; ES/EN/IT siguen disponibles.
+        changeLanguage('es');
         
+        setMode('maps');
         // VOLUMEN INICIAL
         const volSlider = document.getElementById('volumeControl');
         const audio = document.getElementById('alarmSound');
@@ -595,6 +622,7 @@ function parseBig(str) {
 function formatBig(num) {
     if (!Number.isFinite(num)) return "∞";
     if (num <= 0) return "0";
+    if (num < 1) return Number(num.toPrecision(4)).toString();
     let log = Math.log10(num);
     let exp = Math.floor(log / 3) * 3; 
     if (exp < 3) return num.toLocaleString('en-US', {maximumFractionDigits: 2});
@@ -634,6 +662,7 @@ function formatTime(totalSeconds) {
 // --- 6. UI UPDATES ---
 
 function updateUI() {
+    if (currentMode === 'maps') return;
     if (!CURRENT_MONSTER_LIST) return;
     let idx = parseInt(slider.value);
     let key = selectMonster.value;
@@ -674,7 +703,11 @@ function calculate() {
     let t = TRANSLATIONS[currentLang];
     let totalHP = 0;
 
-    if (currentMode === 'custom') {
+    if (currentMode === 'maps') {
+        const entry = (typeof getSelectedCatalogMonster === 'function') ? getSelectedCatalogMonster() : null;
+        totalHP = entry ? parseBig(entry[3]) : 0;
+        if (!isPositiveFinite(totalHP)) { alert(t.err_data); return; }
+    } else if (currentMode === 'custom') {
         let customInput = document.getElementById('customHPInput').value;
         if (!customInput) {
             alert(t.err_custom);
@@ -713,10 +746,14 @@ function calculate() {
         return;
     }
 
+    if (!isPositiveFinite(getTimeLimitSeconds())) { alert(t.err_time); return; }
     isCalculated = true;
 
     let targetAmount = totalHP * targetPercentage;
-    let rounds = Math.ceil(targetAmount / userDmg);
+    // El cociente de potencias de 10 puede producir 293.00000000000006
+    // por redondeo binario; evitar una ronda extra artificial.
+    let ratio = targetAmount / userDmg;
+    let rounds = Number.isFinite(ratio) ? Math.ceil(Number(ratio.toPrecision(14))) : Infinity;
     let totalSeconds = rounds * time;
     calculatedSeconds = totalSeconds;
 
@@ -724,12 +761,23 @@ function calculate() {
     document.getElementById('out1Pct').innerText = formatBig(targetAmount);
     document.getElementById('outRounds').innerText = Number.isFinite(rounds) ? rounds.toLocaleString() : "∞";
     document.getElementById('outTime').innerText = formatTime(totalSeconds);
+    const maxRounds = Math.floor(getTimeLimitSeconds() / time);
+    document.getElementById('res_lbl_required').textContent = (t.res_required || 'Damage/round for {minutes} min:').replace('{minutes}', document.getElementById('timeLimit').value);
+    document.getElementById('outRequiredDmg').innerText = maxRounds >= 1 ? formatBig(targetAmount / maxRounds) : '—';
+    document.getElementById('outFarmingStatus').textContent = (totalSeconds <= getTimeLimitSeconds()) ? t.status_within : t.status_over;
+    document.getElementById('outFarmingStatus').style.color = (totalSeconds <= getTimeLimitSeconds()) ? 'var(--success)' : 'var(--danger)';
+    const timerButton = document.querySelector('.btn-timer-link');
+    timerButton.disabled = totalSeconds > 30 * 86400 || !Number.isFinite(totalSeconds);
+    timerButton.title = timerButton.disabled ? 'La alarma admite intervalos de hasta 30 días.' : '';
+    if (currentMode === 'maps' && typeof updateCatalogView === 'function') updateCatalogView(true);
 
     if(document.getElementById('detailsModal').style.display === "flex") {
-        renderTableRows(selectMonster.value, parseInt(slider.value, 10));
+        if (currentMode === 'maps' && typeof renderCatalogDetails === 'function') renderCatalogDetails();
+        else renderTableRows(selectMonster.value, parseInt(slider.value, 10));
     }
     if(document.getElementById('summaryModal').style.display === "flex") {
-        renderMatrixTable();
+        if (currentMode === 'maps' && typeof renderCatalogMatrix === 'function') renderCatalogMatrix();
+        else renderMatrixTable();
     }
 }
 
@@ -783,7 +831,7 @@ function renderTableRows(selectedKey, activeIdx) {
                 let sec = r * timeRound;
                 colTime = formatTime(sec);
                 
-                if (sec <= TIME_LIMIT_SECONDS) {
+                if (sec <= getTimeLimitSeconds()) {
                     timeClass = "time-ok";
                 } else {
                     timeClass = "time-bad";
@@ -845,7 +893,7 @@ function testSound() {
 }
 
 function sendToTimer() {
-    if (calculatedSeconds <= 0) return;
+    if (calculatedSeconds <= 0 || calculatedSeconds > 30 * 86400 || !Number.isFinite(calculatedSeconds)) return;
     remainingTime = calculatedSeconds; 
     updateTimerDisplay(remainingTime);
     document.getElementById('floatingTimer').style.display = "block";

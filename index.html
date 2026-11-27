@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arise Ascension & Maps Calculator</title>
+    <title>Arise Calculator · Calculadora simple de monstruos</title>
     <meta name="description" content="Calculadora de HP, daño, rondas y alarma para Torre, Mapas y valores personalizados.">
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -16,14 +16,41 @@
     </div>
 
     <div class="card">
-        <h1 id="lbl_title">Ascension Calculator</h1>
-        <div class="subtitle" id="lbl_subtitle">Mythic Hero Calculator</div>
+        <h1 id="lbl_title">Calculadora de Mapas</h1>
+        <div class="subtitle" id="lbl_subtitle">Calcula el daño que necesitas, sin complicaciones</div>
         
         <div class="mode-selector">
-            <button type="button" class="mode-btn active" onclick="setMode('tower', this)" id="btn_mode_tower">Tower</button>
-            <button type="button" class="mode-btn" onclick="setMode('maps', this)" id="btn_mode_maps">Maps</button>
+            <button type="button" class="mode-btn" onclick="setMode('tower', this)" id="btn_mode_tower">Torre</button>
+            <button type="button" class="mode-btn active" onclick="setMode('maps', this)" id="btn_mode_maps">Mapas completos</button>
+
             <button type="button" class="mode-btn" onclick="setMode('custom', this)" id="btn_mode_custom">Custom</button>
         </div>
+        <details class="legacy-toggle"><summary>Opciones adicionales</summary><button type="button" class="mode-btn" onclick="setMode('legacy', this)" id="btn_mode_legacy">Mapas anteriores</button></details>
+
+        <section id="catalogSection" class="simple-catalog" style="display:none" aria-label="Elegir monstruo">
+            <div class="guide-title"><span class="step-dot">1</span><div><strong>Elige tu monstruo</strong><small>Selecciona el mapa, el monstruo y su grado.</small></div></div>
+            <div class="quick-search-wrap">
+                <label for="catalogSearch">¿Ya sabes el nombre? Búscalo aquí</label>
+                <input id="catalogSearch" type="search" autocomplete="off" placeholder="Ejemplo: Nanami, 67224, Goblin..." aria-controls="catalogSuggestions" aria-expanded="false">
+                <div id="catalogSuggestions" class="quick-suggestions" hidden></div>
+            </div>
+            <div class="quick-pickers">
+                <div class="quick-field"><label for="catalogMap">Mapa</label><select id="catalogMap"></select></div>
+                <div class="quick-field"><label for="catalogMonster">Monstruo</label><select id="catalogMonster"></select></div>
+                <div class="quick-field"><label for="catalogGrade">Grado</label><select id="catalogGrade"></select></div>
+            </div>
+            <div id="catalogSelected" class="simple-selected" aria-live="polite"></div>
+            <details class="extra-catalog" id="catalogAdvanced">
+                <summary>Ver lista completa y detalles del mapa <span id="catalogListCount"></span></summary>
+                <div class="advanced-inner">
+                    <p class="advanced-intro">La vida de cada variante se toma de los archivos Lua. El grado inicial se muestra como <b>E</b>. Si hay varios registros de un mismo grado, puedes distinguirlos por nombre e ID.</p>
+                    <div class="table-tools"><button type="button" id="catalogExportCSV">Exportar esta lista CSV</button></div>
+                    <div class="compact-table-wrap"><table class="compact-table" id="catalogTable"><thead><tr><th>Monstruo</th><th>Grado</th><th>HP</th><th></th></tr></thead><tbody id="catalogTableBody"></tbody></table></div>
+                    <div class="catalog-pages"><button type="button" id="catalogPrev">← Anterior</button><span id="catalogPageLabel"></span><button type="button" id="catalogNext">Siguiente →</button></div>
+                    <p class="catalog-note">El HP es el valor <code>HealthValue</code> de <code>Monster*.lua</code>. Cuando el nombre no tiene un sufijo de grado, se muestra como <b>E</b>. Los puntos de aparición confirmados son los IDs listados en <code>MapMonsterSpawn.lua</code>; las otras variantes se agrupan por modelo para navegar fácilmente, sin asegurar que aparezcan en ese mapa.</p>
+                </div>
+            </details>
+        </section>
 
         <div id="customSection" style="display: none;">
             <div class="control-group">
@@ -82,16 +109,22 @@
             <hr style="border:0; border-top:1px dashed #334155; margin: 20px 0;">
         </div>
 
-        <div class="control-group">
+        <div class="guide-title guide-title-two"><span class="step-dot">2</span><div><strong>¿Cuánto daño haces?</strong><small>Introduce tu daño y la duración de cada ronda.</small></div></div>
+        <div class="input-row"><div class="control-group">
             <label id="lbl_dmg">Tu Daño Estimado</label>
             <input type="text" id="userDmg" placeholder="E51...">
         </div>
         <div class="control-group">
             <label id="lbl_time">Tiempo por Ronda (Segundos)</label>
-            <input type="number" id="timeRound" value="30">
-        </div>
+            <input type="number" id="timeRound" min="0.1" step="1" value="30">
+        </div></div>
 
-        <div class="control-group">
+        <details class="time-options"><summary>Ajustar límite de tiempo <span>(14 min)</span></summary><div class="control-group">
+            <label id="lbl_limit">Límite de tiempo para farmear (minutos)</label>
+            <input type="number" id="timeLimit" value="14" min="0.1" step="0.5" inputmode="decimal">
+        </div></details>
+
+        <div class="control-group goal-group">
             <label id="lbl_target">Objetivo de Cálculo</label>
             <div class="target-selector">
                 <button type="button" class="target-btn active" onclick="setTarget(0.01, this)" id="btn_target_1">1% (Reward)</button>
@@ -114,6 +147,8 @@
                 <span id="res_lbl_time">Tiempo estimado:</span>
                 <span class="res-value time-val" id="outTime">0m 0s</span>
             </div>
+            <div class="res-item"><span id="res_lbl_required">Daño por ronda para cumplir 14 min:</span><span class="res-value" id="outRequiredDmg">—</span></div>
+            <div class="res-item"><span id="res_lbl_viability">Evaluación del límite de 14 min:</span><span class="res-value" id="outFarmingStatus">—</span></div>
             <button type="button" class="btn-timer-link" onclick="sendToTimer()">⏱ Usar en Alarma</button>
         </div>
         
@@ -216,6 +251,8 @@
     <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/spaceship_alarm.ogg" preload="auto"></audio>
 
     <script src="monsters.js"></script>
+    <script src="catalog-data.js"></script>
     <script src="script.js"></script>
+    <script src="catalog.js"></script>
 </body>
 </html>
