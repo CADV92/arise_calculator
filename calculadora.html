@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arise Calculator · Calculadora simple de monstruos</title>
+    <meta name="description" content="Calculadora de HP, daño, rondas y alarma para Torre, Mapas y valores personalizados.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="lang-switcher">
+        <button type="button" onclick="changeLanguage('es')" class="lang-btn active" id="btn-es">ES</button>
+        <button type="button" onclick="changeLanguage('en')" class="lang-btn" id="btn-en">EN</button>
+        <button type="button" onclick="changeLanguage('it')" class="lang-btn" id="btn-it">IT</button>
+    </div>
+
+    <div class="card">
+        <h1 id="lbl_title">Calculadora de Mapas</h1>
+        <div class="subtitle" id="lbl_subtitle">Calcula el daño que necesitas, sin complicaciones</div>
+        
+        <div class="mode-selector">
+            <button type="button" class="mode-btn" onclick="setMode('tower', this)" id="btn_mode_tower">Torre</button>
+            <button type="button" class="mode-btn active" onclick="setMode('maps', this)" id="btn_mode_maps">Mapas completos</button>
+
+            <button type="button" class="mode-btn" onclick="setMode('custom', this)" id="btn_mode_custom">Custom</button>
+        </div>
+        <details class="legacy-toggle"><summary>Opciones adicionales</summary><button type="button" class="mode-btn" onclick="setMode('legacy', this)" id="btn_mode_legacy">Mapas anteriores</button></details>
+
+        <section id="catalogSection" class="simple-catalog" style="display:none" aria-label="Elegir monstruo">
+            <div class="guide-title"><span class="step-dot">1</span><div><strong>Elige tu monstruo</strong><small>Selecciona el mapa, el monstruo y su grado.</small></div></div>
+            <div class="quick-search-wrap">
+                <label for="catalogSearch">¿Ya sabes el nombre? Búscalo aquí</label>
+                <input id="catalogSearch" type="search" autocomplete="off" placeholder="Ejemplo: Nanami, 67224, Goblin..." aria-controls="catalogSuggestions" aria-expanded="false">
+                <div id="catalogSuggestions" class="quick-suggestions" hidden></div>
+            </div>
+            <div class="quick-pickers">
+                <div class="quick-field"><label for="catalogMap">Mapa</label><select id="catalogMap"></select></div>
+                <div class="quick-field"><label for="catalogMonster">Monstruo</label><select id="catalogMonster"></select></div>
+                <div class="quick-field"><label for="catalogGrade">Grado</label><select id="catalogGrade"></select></div>
+            </div>
+            <div id="catalogSelected" class="simple-selected" aria-live="polite"></div>
+            <details class="extra-catalog" id="catalogAdvanced">
+                <summary>Ver lista completa y detalles del mapa <span id="catalogListCount"></span></summary>
+                <div class="advanced-inner">
+                    <p class="advanced-intro">La vida de cada variante se toma de los archivos Lua. El grado inicial se muestra como <b>E</b>. Si hay varios registros de un mismo grado, puedes distinguirlos por nombre e ID.</p>
+                    <div class="table-tools"><button type="button" id="catalogExportCSV">Exportar esta lista CSV</button></div>
+                    <div class="compact-table-wrap"><table class="compact-table" id="catalogTable"><thead><tr><th>Monstruo</th><th>Grado</th><th>HP</th><th></th></tr></thead><tbody id="catalogTableBody"></tbody></table></div>
+                    <div class="catalog-pages"><button type="button" id="catalogPrev">← Anterior</button><span id="catalogPageLabel"></span><button type="button" id="catalogNext">Siguiente →</button></div>
+                    <p class="catalog-note">El HP es el valor <code>HealthValue</code> de <code>Monster*.lua</code>. Cuando el nombre no tiene un sufijo de grado, se muestra como <b>E</b>. Los puntos de aparición confirmados son los IDs listados en <code>MapMonsterSpawn.lua</code>; las otras variantes se agrupan por modelo para navegar fácilmente, sin asegurar que aparezcan en ese mapa.</p>
+                </div>
+            </details>
+        </section>
+
+        <div id="customSection" style="display: none;">
+            <div class="control-group">
+                <label id="lbl_custom_hp" style="color: var(--gold); font-weight: bold;">Ingresa Vida Objetivo (Manual)</label>
+                <input type="text" id="customHPInput" placeholder="Ej: 500 E51..." style="border-color: var(--gold);">
+            </div>
+            
+            <button type="button" id="btnRefToggle" class="ref-toggle-btn" onclick="toggleReference()">
+                ▼ Mostrar Referencia (Tablas)
+            </button>
+        </div>
+
+        <div id="databaseSection">
+            <div id="refTypeSelector" style="display:none; margin-bottom:15px;">
+                <label id="lbl_ref_source" style="font-size: 0.85rem; color: #aaa; margin-bottom:5px;">Fuente de Referencia:</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="refSource" value="tower" onchange="updateCustomRef('tower')">
+                        <span id="lbl_ref_tower">Torre</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="refSource" value="maps" checked onchange="updateCustomRef('maps')">
+                        <span id="lbl_ref_maps">Jefes Mapas</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group" id="groupMapSelect" style="display: none;">
+                <label id="lbl_select_map">Selecciona Mapa</label>
+                <select id="mapSelect" onchange="onMapChange()"></select>
+            </div>
+
+            <div class="control-group">
+                <label id="lbl_boss">Monstruo / Jefe</label>
+                <select id="monsterSelect" onchange="updateUI()"></select>
+            </div>
+
+            <div class="control-group">
+                <div class="rank-badge" id="rankBadge">E</div>
+                <div class="rank-sub" id="rankName">M+</div>
+                
+                <div class="slider-wrapper">
+                    <input type="range" id="rankSlider" min="0" max="8" step="1" value="0" oninput="updateUI()">
+                    <div class="rank-labels">
+                        <span>E</span><span>D</span><span>C</span><span>B</span><span>A</span>
+                        <span>S</span><span>SS</span><span>G</span><span>N</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-group" id="groupBossHP">
+                <label id="lbl_hp">Vida (HP)</label>
+                <input type="text" id="bossHP" readonly style="color:#aaa; cursor:not-allowed; font-weight:bold;">
+            </div>
+            
+            <hr style="border:0; border-top:1px dashed #334155; margin: 20px 0;">
+        </div>
+
+        <div class="guide-title guide-title-two"><span class="step-dot">2</span><div><strong>¿Cuánto daño haces?</strong><small>Introduce tu daño y la duración de cada ronda.</small></div></div>
+        <div class="input-row"><div class="control-group">
+            <label id="lbl_dmg">Tu Daño Estimado</label>
+            <input type="text" id="userDmg" placeholder="E51...">
+        </div>
+        <div class="control-group">
+            <label id="lbl_time">Tiempo por Ronda (Segundos)</label>
+            <input type="number" id="timeRound" min="0.1" step="1" value="30">
+        </div></div>
+
+        <details class="time-options"><summary>Ajustar límite de tiempo <span>(14 min)</span></summary><div class="control-group">
+            <label id="lbl_limit">Límite de tiempo para farmear (minutos)</label>
+            <input type="number" id="timeLimit" value="14" min="0.1" step="0.5" inputmode="decimal">
+        </div></details>
+
+        <div class="control-group goal-group">
+            <label id="lbl_target">Objetivo de Cálculo</label>
+            <div class="target-selector">
+                <button type="button" class="target-btn active" onclick="setTarget(0.01, this)" id="btn_target_1">1% (Reward)</button>
+                <button type="button" class="target-btn" onclick="setTarget(1, this)" id="btn_target_100">100% (Kill)</button>
+            </div>
+        </div>
+
+        <button type="button" class="btn-calc" onclick="calculate()" id="btn_calc">Calcular</button>
+
+        <div class="results-box" id="results" aria-live="polite">
+            <div class="res-item">
+                <span id="res_lbl_goal">Daño Objetivo:</span>
+                <span class="res-value" id="out1Pct">0</span>
+            </div>
+            <div class="res-item">
+                <span id="res_lbl_rounds">Rondas necesarias:</span>
+                <span class="res-value" id="outRounds">0</span>
+            </div>
+            <div class="res-item">
+                <span id="res_lbl_time">Tiempo estimado:</span>
+                <span class="res-value time-val" id="outTime">0m 0s</span>
+            </div>
+            <div class="res-item"><span id="res_lbl_required">Daño por ronda para cumplir 14 min:</span><span class="res-value" id="outRequiredDmg">—</span></div>
+            <div class="res-item"><span id="res_lbl_viability">Evaluación del límite de 14 min:</span><span class="res-value" id="outFarmingStatus">—</span></div>
+            <button type="button" class="btn-timer-link" onclick="sendToTimer()">⏱ Usar en Alarma</button>
+        </div>
+        
+        <div class="action-buttons">
+            <button type="button" class="toggle-btn" onclick="openDetails()" id="btn_toggle_table">Ver Tabla Detallada</button>
+            <button type="button" class="toggle-btn btn-summary" onclick="openSummary()" id="btn_summary">Ver Matriz (Resumen)</button>
+        </div>
+    </div>
+
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeDetails()">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalTitleDetails">Detalles del Nivel</h2>
+            </div>
+            <div class="matrix-container">
+                <table class="data-table" id="dataTable" style="display: table;">
+                    <thead>
+                        <tr>
+                            <th id="th_col1">Rango</th>
+                            <th id="th_col2">Vida (HP)</th>
+                            <th id="th_col3">Info</th>
+                            <th id="th_col4">Extra</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="summaryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeSummary()">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalTitle">Resumen de Vidas</h2>
+                <button type="button" class="toggle-btn btn-summary" id="btn_matrix_switch" onclick="toggleMatrixMode()" style="width: auto; margin: 0; padding: 8px 15px;">
+                    Cambiar a 1%
+                </button>
+            </div>
+            <div class="matrix-container">
+                <table id="matrixTable"></table>
+            </div>
+        </div>
+    </div>
+
+    <div id="floatingTimer" class="floating-timer">
+        <div class="timer-header">
+            <span>⏱ Alarma Farm</span>
+            <span class="close-timer" onclick="closeTimer()">&times;</span>
+        </div>
+
+        <div class="timer-display" id="timerDisplay" aria-live="polite">00:00:00</div>
+
+        <div class="hp-bar-container">
+            <div class="hp-bar-fill" id="timerHpBar"></div>
+            <span class="hp-text" id="timerHpText">100%</span>
+        </div>
+
+        <button type="button" id="btnStopAlarm" class="btn-stop-sound" onclick="stopAlarmSound()" style="display:none;">
+            🔕 DETENER SONIDO
+        </button>
+
+        <div class="timer-controls">
+            <button type="button" id="btnTimerToggle" onclick="toggleTimerState()">Iniciar</button>
+            <button type="button" id="btnTimerReset" onclick="resetTimer()">Reset</button>
+            <button type="button" id="btnTimerSettings" onclick="toggleTimerSettings()" style="max-width: 30px;">⚙️</button>
+        </div>
+
+        <div id="timerSettingsPanel" class="timer-settings" style="display:none;">
+            <div class="settings-title">Pre-Alertas:</div>
+            <div class="alert-options">
+                <label><input type="checkbox" id="chk_20m" value="1200"> 20m</label>
+                <label><input type="checkbox" id="chk_10m" value="600"> 10m</label>
+                <label><input type="checkbox" id="chk_5m" value="300"> 5m</label>
+                <label><input type="checkbox" id="chk_1m" value="60"> 1m</label>
+            </div>
+
+            <div class="sound-controls">
+                <div class="setting-row">
+                    <label id="lbl_vol">Volumen:</label>
+                    <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="0.75" oninput="updateVolume(this.value)">
+                </div>
+                <div class="setting-row">
+                    <label id="lbl_tone">Tono:</label>
+                    <select id="soundSelector" onchange="changeSound(this.value)">
+                        <option value="digital">Digital</option>
+                        <option value="mech">Mecánico</option>
+                        <option value="bugle">Trompeta</option>
+                        <option value="scifi" selected>Sci-Fi (Default)</option>
+                    </select>
+                </div>
+                <button type="button" onclick="testSound()" style="width:100%; margin-top:5px; padding:5px; font-size:0.75rem; background:#444; border:none; color:white; border-radius:4px; cursor:pointer;">
+                    ▶ Probar Sonido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/spaceship_alarm.ogg" preload="auto"></audio>
+
+    <script src="monsters.js"></script>
+    <script src="catalog-data.js"></script>
+    <script src="script.js"></script>
+    <script src="catalog.js"></script>
+</body>
+</html>

@@ -65,7 +65,7 @@ function catAddOption(el,value,label){const option=document.createElement('optio
 function catInitMap(){
  const map=catEl('catalogMap');const previous=map.value;map.innerHTML='';
  catAddOption(map,'all','Todos los mapas');
- for(let i=1;i<=21;i++)catAddOption(map,'map:'+i,catMapLabel(i));
+ for(let i=1;i<=22;i++)catAddOption(map,'map:'+i,catMapLabel(i));
  for(let i=1;i<=5;i++)catAddOption(map,'event:'+i,'Evento '+String(i).padStart(2,'0'));
  catAddOption(map,'unmapped','Sin mapa identificado');
  map.value=previous||'map:1';
